@@ -10,7 +10,7 @@ description: >-
 
 # AE2 1.21.1 现代工业风格与 UI 设计规范（ae2-modern-style）
 
-> **版本基线**：MC 1.21.1 / NeoForge / **AE2 19.2.x**（零本机依赖兜底、本地有 AE2 资源时优先参考；MIT 清洁室规范）。
+> **版本基线**：v1.1（MC 1.21.1 / NeoForge / **AE2 19.2.x**；零本机依赖兜底、本地有 AE2 资源时优先参考；MIT 清洁室规范）。
 > **定位**：持续演进的活规范——默认严格使用 AE2 原版 `ae2-core` 风格；审美/对齐/结构修正沉淀进 [references/lessons-learned.md](references/lessons-learned.md)。
 
 ## 核心原则
@@ -27,7 +27,7 @@ description: >-
    - 默认直接按 `ae2-core` 查 [references/reusable-motifs-and-blocks.md](references/reusable-motifs-and-blocks.md) 与 [references/widgets-and-screenstyle.md](references/widgets-and-screenstyle.md)，明确每个元素属于：**直接复用** / **固定底壳 + 换芯** / **最小增量绘制**；
    - **不要提及或读取 `addon-styles.md`，除非用户明确要求适配其他附属或创建新风格。**
 3. **概念图出图 & 几何对齐自检**：
-   - 新 GUI 概念图：写轻量布局 JSON，运行
+   - 新 GUI 概念图：写轻量布局 JSON（工具栏支持 `states:x,y`、`custom:<name>` 以及外部图标 `file:<path>[:u,v]`；文字支持 ASCII 点阵与中文回退渲染），运行
      `powershell -ExecutionPolicy Bypass -File scripts/render_ae2_mockup.ps1 -LayoutJson <layout.json> -OutPng <out.png>`
      （默认 `ae2-core` 下会**自动优先探测当前工作区附近的本地 AE2 jar**；未找到或加 `-NoAutoJar` 时自动回退到纯代码清洁室模式，也可显式传 `-Ae2Jar <path>`）。
    - 空白带物品栏面板底图：运行
@@ -72,4 +72,6 @@ description: >-
 | 清洁室 MIT 视觉锚点图（可安全开源） | [references/visual-anchors/README.md](references/visual-anchors/README.md) |
 | 纯代码生成空白带物品栏 GUI 底图（256×256） | `scripts/generate_blank_gui.ps1` |
 | 重新生成 4 张清洁室 MIT 视觉锚点图 | `scripts/generate_clean_anchors.ps1` |
-| 零依赖主题化概念图拼装器 + 自动对齐校验 | `scripts/render_ae2_mockup.ps1` |
+| 零依赖概念图拼装器 + 自动对齐校验（支持 `file:` 外部图标与中文回退） | `scripts/render_ae2_mockup.ps1` |
+| 16×16 图标图集生成（自动底阴影、`centerY` 校验与双底色预览） | `scripts/build_icon_atlas.ps1` |
+| 6 面机器方块展开预览（镜像、`y=11/13` 接缝校验与叠加预览） | `scripts/preview_block_faces.ps1` |

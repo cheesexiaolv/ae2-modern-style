@@ -12,6 +12,8 @@
 - **对齐与等间距硬校验**：内置面板边界、左右镜像边距、控件重叠与 `AETextField` 128px 宽度上限校验。
 - **复用优先 & 固定搭配**：系统总结 AE2 1.21.1 面板边框、机械键帽按钮、`VerticalButtonBar`（`18×20` 底板 + 托盘）、ME 背板接口、分体机壳腰线、5 档线缆、三层终端动态着色与升级卡模板。
 - **附属风格沉淀与新建体系**（`references/addon-styles.md`）：默认严格使用原版 `ae2-core`；仅在用户明确要求适配其他 AE2 附属或创建原创附属风格时，才启用可扩展的风格预设与沉淀台账。
+- **v1.1 实机规范补强**：纳入 OFF 可点击亮白 vs Disabled 灰语义区分、垂直居中 `y=4..11`（`centerY=8.0`）自动投影规则、`IconButton#renderWidget` 完整模板与 `zOffset(2/3)`、`AE2Button` Tooltip 包装、`UpgradeableMenu` 槽位顺序、`Icon` 原生枚举速查表、线缆部件 `z<=5` / Z 轴反转公式以及动态多面 `8×8` 接口范式。
+- **配套校验工具链**：`render_ae2_mockup.ps1` 支持外部 `file:<path>[:u,v]` 图标与中文文本回退；新增 `build_icon_atlas.ps1`（自动投影 + 双底色预览）与 `preview_block_faces.ps1`（6 面展开 + 镜像/接缝断言）。
 - **版权清洁（MIT）**：仓库内**不包含任何 AE2 原始贴图（CC BY-NC-SA 3.0）或反编译源码（LGPL-3.0）**；所有视觉锚点图均由 `scripts/generate_clean_anchors.ps1` 纯代码绘制。
 
 ---
@@ -45,7 +47,15 @@ powershell -ExecutionPolicy Bypass -File scripts/render_ae2_mockup.ps1 `
   -LayoutJson examples/camera_layout.json -OutPng out/mockup_real_3x.png `
   -Ae2Jar /path/to/appliedenergistics2-19.2.x.jar
 
-# 4. 重新生成 4 张清洁室 MIT 视觉锚点参考图
+# 4. 生成/校验 16x16 图标图集（自动 1px 底阴影 + centerY 检查 + 灰/青双底色预览）
+powershell -ExecutionPolicy Bypass -File scripts/build_icon_atlas.ps1 `
+  -SpecJson examples/icons.json -OutAtlas out/icons.png -OutPreview out/icons_4x.png
+
+# 5. 6 面方块 360° 展开预览（自动校验 east/west 镜像与 y=11/13 后缘百叶接缝）
+powershell -ExecutionPolicy Bypass -File scripts/preview_block_faces.ps1 `
+  -FaceDir textures/block/my_machine -OutPng out/machine_preview.png
+
+# 6. 重新生成 4 张清洁室 MIT 视觉锚点参考图
 powershell -ExecutionPolicy Bypass -File scripts/generate_clean_anchors.ps1
 ```
 
@@ -69,7 +79,9 @@ ae2-modern-style/
 └── scripts/
     ├── generate_blank_gui.ps1             # 参数化空白带物品栏 GUI 底图生成器
     ├── generate_clean_anchors.ps1         # 清洁室视觉锚点图生成器
-    └── render_ae2_mockup.ps1              # 零依赖主题化概念图拼装器 + 对齐校验器
+    ├── render_ae2_mockup.ps1              # 零依赖概念图拼装器 + 对齐校验器（支持 file: 图标与中文回退）
+    ├── build_icon_atlas.ps1               # 16x16 图标图集生成、自动投影、centerY 检查与双底色预览
+    └── preview_block_faces.ps1            # 6 面方块展开预览、镜像/接缝断言与 multipart 叠加预览
 ```
 
 ---

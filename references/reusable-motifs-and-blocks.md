@@ -39,6 +39,10 @@
 - 外发光环 `1px`（`x=5..10, y=4..9`）：左上 `#FF80D7`/`#B06FDD` → 中 `#915DCD` → 右下 `#5A479E`
 - 内绝缘环 `1px`（`x=6..9, y=5..8`）：`#413F54`
 - 中心 `2×2` 晶体核（`x=7..8, y=6..7`）：Fluix 紫粉渐变点亮
+- **动态多面 `8×8` 对接接口范式**：
+  - 可配置多面接口的机器使用 `DirectionProperty`（或按面枚举状态）配合 `blockstates` `multipart` 叠加独立接口面模型；
+  - 接口叠加层沿对应面外扩 **`0.02`**（即坐标 `-0.02` / `16.02`）并声明 `"render_type": "minecraft:cutout"`，彻底消除与底壳的 Z-fighting；
+  - 物品形态提供独立展示模型（`*_item.json`）固定展示默认接口配置（可用 `scripts/preview_block_faces.ps1 -OverlayPng` 预先校验接缝与叠加效果）。
 
 ### 2.3 四向水平朝向约束（禁止朝上/朝下、禁止颠倒）
 - Java 侧覆写返回 `OrientationStrategies.horizontalFacing()`（`appeng/api/orientation/OrientationStrategies.java:16`）。
@@ -61,6 +65,10 @@
 ### 2.6 线缆组件 / 总线 / 面板终端（`textures/part/`，65 PNG）
 - **总线 / 平面 / P2P**（`{import,export,storage}_bus.png`、`p2p_tunnel_*.png`）：外 `#413F54` + 内 `#F2F2F2` + 中心语义核（`#7DA9D2` 蓝或对应类型色），侧/背面拆分为 `*_sides.png`、`*_back.png`。
 - **终端与监控面板三层动态着色**：`terminal_*`、`crafting_terminal_*`、`pattern_*_terminal_*`、`storage_monitor_*` 全部拆成 **`_dark` / `_medium` / `_bright`** 三层灰度图，再配 `monitor_sides_status_{off,on,has_channel}.png` 状态灯带，由渲染器按通电与频道状态动态叠色。
+- **线缆部件（`AEBasePart`）几何、碰撞箱与物品模型三大硬约束**：
+  1. **防线缆核心 Z-fighting**：智能 / 包层线缆核心占据方块中心 **`5..11`**（6×6×6）；部件从附着面（`z=0`）向中心延伸时，底座/背板**必须止于 `z <= 5`**，并覆写 `getCableConnectionLength(AECableType)` 返回对应深度（如 `5.0F`；薄面板类如 `monitor_base` 止于 `z=3` 返回 `3.0F`）。
+  2. **`BusCollisionHelper` Z 轴反转公式**：部件模型默认贴合北面 `z=0` 起算，而 `BusCollisionHelper#addBox` 以附着面为 `z=16` 起算，碰撞箱必须换算：**`boxZ_min = 16 - modelZ_max`**、**`boxZ_max = 16 - modelZ_min`**（实证：`monitor_base.json` 的 `z=0..2` / `2..3` 对应 `AbstractReportingPart#getBoxes` 的 `14..16` / `13..14`）。
+  3. **物品模型居中约定**：继承 `ae2:item/part_base`（`display.gui.translation: [0,0,0]`）时，物品模型元素需围绕 **`z=8`** 对称居中（不可直接沿用贴北面 `z=0..4` 的放置模型），避免物品栏与手持旋转偏心。
 
 ### 2.7 物品、升级卡与存储元件模板（`textures/item/`，130 PNG）
 - 全品类统一 `1px` 深靛/近黑外描边（`#413F54` / `#04060B` / `#10122A` / `#0B0E1D`）。

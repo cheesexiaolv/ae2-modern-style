@@ -337,19 +337,14 @@ function Draw-ProcRadio($bmp, [int]$x, [int]$y, [bool]$on, $th) {
 }
 
 # Clean-room built-in 16x16 icons (MIT original)
-function Draw-CustomIcon($bmp, [string]$kind, [int]$ox, [int]$oy, [bool]$active, $th) {
-    $fg = if ($active) { C '#F2F2F2' } else { C '#878FA5' }
-    $sh = if ($active) { C '#4D4D67' } else { C '#413F54' }
+# Clickable OFF keeps #F2F2F2 + #4D4D67 silhouette; only Disabled drops to #878FA5 + #413F54.
+function Draw-CustomIcon($bmp, [string]$kind, [int]$ox, [int]$oy, [bool]$active, [bool]$disabled, $th) {
+    $fg = if ($disabled) { C '#878FA5' } else { C '#F2F2F2' }
+    $sh = if ($disabled) { C '#413F54' } else { C '#4D4D67' }
     $acc = switch ($kind) {
-        'power'       { if ($active) { C '#7ED27D' } else { C '#C1424B' } }
-        'glow'        { if ($active) { C '#E8C64B' } else { C '#878FA5' } }
-        'nightvision' { if ($active) { C $th.accent } else { C '#878FA5' } }
-        'priority'    { $fg }
-        'back'        { $fg }
-        'cog'         { $fg }
-        'clear'       { $fg }
-        'lock'        { $fg }
-        'unlock'      { $fg }
+        'power'       { if ($disabled) { C '#878FA5' } elseif ($active) { C '#7ED27D' } else { C '#C1424B' } }
+        'glow'        { if ($disabled) { C '#878FA5' } elseif ($active) { C '#E8C64B' } else { C '#4D4D67' } }
+        'nightvision' { if ($disabled) { C '#878FA5' } elseif ($active) { C $th.accent } else { C '#4D4D67' } }
         default       { $fg }
     }
     $grid = switch ($kind) {
@@ -454,7 +449,71 @@ Add-Glyph '_' @('0000','0000','0000','0000','0000','0000','1111')
 Add-Glyph '[' @('11','10','10','10','10','10','11')
 Add-Glyph ']' @('11','01','01','01','01','01','11')
 
+function Blit-ExternalIcon($dst, [string]$spec, [int]$dx, [int]$dy, [double]$opacity, [string]$layoutDir) {
+    $raw = $spec.Substring(5)
+    $u = 0; $v = 0
+    if ($raw -match '^(.*):(\d+),(\d+)$') {
+        $pathPart = $Matches[1]
+        $u = [int]$Matches[2]
+        $v = [int]$Matches[3]
+    } else {
+        $pathPart = $raw
+    }
+    $resolved = $pathPart
+    if (-not [System.IO.Path]::IsPathRooted($pathPart)) {
+        $cand1 = if ($layoutDir) { Join-Path $layoutDir $pathPart } else { '' }
+        $cand2 = Join-Path (Get-Location).Path $pathPart
+        if ($cand1 -and (Test-Path -LiteralPath $cand1 -PathType Leaf)) { $resolved = $cand1 }
+        elseif (Test-Path -LiteralPath $cand2 -PathType Leaf) { $resolved = $cand2 }
+        else { throw "External icon not found: $pathPart (checked '$cand1' and '$cand2')" }
+    } elseif (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) {
+        throw "External icon not found: $resolved"
+    }
+    $extBmp = [System.Drawing.Bitmap]::new($resolved)
+    try {
+        if (($u + 16) -gt $extBmp.Width -or ($v + 16) -gt $extBmp.Height) {
+            throw "External icon crop out of bounds: '$resolved' ($($extBmp.Width)x$($extBmp.Height)) at ($u,$v)"
+        }
+        Blit-Pixel $dst $extBmp $u $v 16 16 $dx $dy $opacity
+    } finally {
+        $extBmp.Dispose()
+    }
+}
+
+function Test-HasNonAscii([string]$s) {
+    if (-not $s) { return $false }
+    for ($i = 0; $i -lt $s.Length; $i++) {
+        if ([int]$s[$i] -gt 127) { return $true }
+    }
+    return $false
+}
+
+$script:deferredTexts = @()
+function Get-CjkFont([float]$pxSize) {
+    $fam = 'Microsoft YaHei'
+    try {
+        $f = New-Object System.Drawing.Font($fam, $pxSize, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+        if ($f.Name -eq $fam) { return $f }
+        $f.Dispose()
+    } catch { }
+    return (New-Object System.Drawing.Font([System.Drawing.FontFamily]::GenericSansSerif, $pxSize, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel))
+}
+
 function Measure-PixelText([string]$text) {
+    if (-not $text) { return 0 }
+    if (Test-HasNonAscii $text) {
+        $tmp = New-Object System.Drawing.Bitmap(1, 1, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $g = [System.Drawing.Graphics]::FromImage($tmp)
+        $f = Get-CjkFont 8.5
+        $sf = [System.Drawing.StringFormat]::GenericTypographic
+        try {
+            $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+            $sz = $g.MeasureString($text, $f, 2000, $sf)
+            return [int][Math]::Ceiling($sz.Width)
+        } finally {
+            $f.Dispose(); $g.Dispose(); $tmp.Dispose()
+        }
+    }
     $w = 0
     for ($i = 0; $i -lt $text.Length; $i++) {
         $ch = [char]$text[$i]; $g = $null
@@ -465,9 +524,15 @@ function Measure-PixelText([string]$text) {
     return $w
 }
 function Draw-PixelText($bmp, [string]$text, [int]$x, [int]$y, $col, [string]$align = 'left') {
+    if (-not $text) { return }
     $tw = Measure-PixelText $text; $cx = $x
     if ($align -eq 'center') { $cx = $x - [int][Math]::Floor($tw / 2) }
     elseif ($align -eq 'right') { $cx = $x - $tw }
+    if (Test-HasNonAscii $text) {
+        # Defer CJK/non-ASCII text until after integer scale-up so glyphs stay crisp and legible.
+        $script:deferredTexts += [pscustomobject]@{ text = $text; x = $x; y = $y; col = $col; align = $align }
+        return
+    }
     for ($i = 0; $i -lt $text.Length; $i++) {
         $ch = [char]$text[$i]; $g = $null
         if (-not $FONT57.TryGetValue($ch, [ref]$g)) { $g = $FONT57[[char]' '] }
@@ -505,7 +570,9 @@ function Palette-Color([string]$name, $th) {
 # =============================================================================
 # Load layout JSON & theme (+ optional external AE2 textures)
 # =============================================================================
-$layout = Get-Content -Path $LayoutJson -Raw | ConvertFrom-Json
+$layoutAbs = (Resolve-Path -LiteralPath $LayoutJson).Path
+$layoutDir = Split-Path -Parent $layoutAbs
+$layout = Get-Content -Path $layoutAbs -Raw -Encoding UTF8 | ConvertFrom-Json
 $th = Resolve-Theme $layout.theme
 $panelW = [int]$layout.panel.width
 $panelH = [int]$layout.panel.height
@@ -583,6 +650,7 @@ if ($hasLeftToolbar) {
         $by = $oy + $curY
         $st = if ($item.state) { [string]$item.state } else { 'normal' }
         $active = if ($null -ne $item.active) { [bool]$item.active } else { $true }
+        $isDisabled = ($st -eq 'disabled') -or ($null -ne $item.disabled -and [bool]$item.disabled)
         $yOff = if ($st -eq 'hover') { 1 } else { 0 }
 
         if ($useExternal) {
@@ -593,12 +661,15 @@ if ($hasLeftToolbar) {
         }
 
         $ic = [string]$item.icon
-        if ($ic.StartsWith('states:') -and $useExternal) {
+        if ($ic.StartsWith('file:')) {
+            $op = if ($isDisabled) { 0.5 } else { 1.0 }
+            Blit-ExternalIcon $base $ic $bx ($by + 1 + $yOff) $op $layoutDir
+        } elseif ($ic.StartsWith('states:') -and $useExternal) {
             $coords = $ic.Substring(7).Split(',')
-            $op = if ($active) { 1.0 } else { 0.5 }
+            $op = if ($isDisabled) { 0.5 } else { 1.0 }
             Blit-Pixel $base $stTex ([int]$coords[0]) ([int]$coords[1]) 16 16 $bx ($by + 1 + $yOff) $op
         } elseif ($ic.StartsWith('custom:')) {
-            Draw-CustomIcon $base ($ic.Substring(7)) $bx ($by + 1 + $yOff) $active $th
+            Draw-CustomIcon $base ($ic.Substring(7)) $bx ($by + 1 + $yOff) $active $isDisabled $th
         } elseif ($ic.StartsWith('states:')) {
             $warnings += "ICON: '$ic' requires -Ae2Jar or -ExtractedRoot; skipped in standalone mode"
         }
@@ -616,13 +687,15 @@ if ($hasCornerBtn) {
         Draw-ProcKeycap $base $tx $ty 20 20 'normal' $th
     }
     $ic = [string]$cbSpec.icon
-    if ($useExternal -and $ic -eq 'priority') { Blit-Pixel $base $stTex 144 64 16 16 ($tx + 2) ($ty + 1) }
+    if ($ic.StartsWith('file:')) {
+        Blit-ExternalIcon $base $ic ($tx + 2) ($ty + 1) 1.0 $layoutDir
+    } elseif ($useExternal -and $ic -eq 'priority') { Blit-Pixel $base $stTex 144 64 16 16 ($tx + 2) ($ty + 1) }
     elseif ($useExternal -and $ic -eq 'back') { Blit-Pixel $base $stTex 96 16 16 16 ($tx + 2) ($ty + 1) }
     elseif ($useExternal -and $ic.StartsWith('states:')) {
         $cc = $ic.Substring(7).Split(',')
         Blit-Pixel $base $stTex ([int]$cc[0]) ([int]$cc[1]) 16 16 ($tx + 2) ($ty + 1)
     } else {
-        Draw-CustomIcon $base $ic ($tx + 2) ($ty + 1) $true $th
+        Draw-CustomIcon $base $ic ($tx + 2) ($ty + 1) $true $false $th
     }
 }
 
@@ -835,6 +908,25 @@ for ($y = 0; $y -lt $baseH; $y++) {
         for ($yy = 0; $yy -lt $Scale; $yy++) {
             for ($xx = 0; $xx -lt $Scale; $xx++) { $outBmp.SetPixel($dx0 + $xx, $dy0 + $yy, $px) }
         }
+    }
+}
+if ($script:deferredTexts.Count -gt 0) {
+    $gOut = [System.Drawing.Graphics]::FromImage($outBmp)
+    $fOut = Get-CjkFont (8.5 * $Scale)
+    $sfOut = [System.Drawing.StringFormat]::GenericTypographic
+    try {
+        $gOut.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+        foreach ($dt in $script:deferredTexts) {
+            $szOut = $gOut.MeasureString($dt.text, $fOut, 4000, $sfOut)
+            $dx = [float]($dt.x * $Scale)
+            if ($dt.align -eq 'center') { $dx -= [float]($szOut.Width / 2.0) }
+            elseif ($dt.align -eq 'right') { $dx -= [float]$szOut.Width }
+            $dy = [float](($dt.y - 1.5) * $Scale)
+            $brOut = New-Object System.Drawing.SolidBrush($dt.col)
+            try { $gOut.DrawString($dt.text, $fOut, $brOut, $dx, $dy, $sfOut) } finally { $brOut.Dispose() }
+        }
+    } finally {
+        $fOut.Dispose(); $gOut.Dispose()
     }
 }
 $outDir = Split-Path -Parent $OutPng
