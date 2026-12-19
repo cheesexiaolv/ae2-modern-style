@@ -1,0 +1,7 @@
+# Never commit locally extracted third-party mod textures (e.g. AE2 CC BY-NC-SA assets)
+references/local-ae2-anchors/
+references/visual-anchors/ae2_*.png
+*.jar
+*.tmp
+out/
+preview_*.png
