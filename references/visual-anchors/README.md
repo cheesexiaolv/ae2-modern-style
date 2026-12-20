@@ -1,13 +1,13 @@
-# Clean-Room Visual Anchors（MIT 原创视觉参考图）
+# Clean-Room Visual Anchors (MIT Original Reference Diagrams)
 
-本目录下的 4 张 PNG **全部由 `scripts/generate_clean_anchors.ps1` 纯代码逐像素生成**（未读取、未裁剪、未复制任何 AE2 或其他模组的原始贴图文件），采用与本仓库相同的 **MIT License**，**可安全提交、开源与分发**。
+All 4 PNGs in this directory are **procedurally generated pixel-by-pixel by `scripts/generate_clean_anchors.ps1`** (without reading, cropping, or copying any AE2 or third-party mod textures). They are licensed under the repository's **MIT License** and are safe to commit, open-source, and redistribute.
 
-| 文件 | 内容 | 何时 `read_file` |
+| File | Contents | When to `read_file` |
 |---|---|---|
-| `clean_gui_primitives.png` | 4px 9-slice 面板边角 12× 剖面、凹槽视口、槽位网格（18px 步长 + 青蓝悬停）与三组核心色板 | 画任何 GUI 背景、边框、槽位、凹槽视口之前 |
-| `clean_widgets_and_icons.png` | `AE2Button` 三态键帽、`vertical_buttons_bg` + `18×20` 工具栏、4 枚原创 16×16 图标、`AECheckbox` 开关/单选、`AETextField`、滑块与 Fluix 进度条 | 设计按钮、侧栏图标、开关、输入框、滑条、进度条之前 |
-| `clean_screen_layouts.png` | 4 套经典屏幕布局的**对齐与等间距标注范例**（176×168 背包屏、195×157 视口屏、210×158 监控屏、200×140 设置页） | 规划新 Screen 的边距对称、同行中轴对齐与留白节奏之前 |
-| `clean_blocks_cables_items.png` | 清洁室外部美术母题总览：四向机器方块 6 面 + 3D 等轴测 + ME 背板接口、功能核换色、附属主题变体、5 档线缆截面、升级卡/三层终端/存储元件模板 | 设计方块、线缆、总线、终端、升级卡或新附属主题之前 |
+| `clean_gui_primitives.png` | 12× 4px 9-slice panel corner anatomy, recessed viewport, slot grid (`18px` pitch + cyan hover), and the 3 core color ramps | Before drawing any GUI background, border, slot, or recessed viewport |
+| `clean_widgets_and_icons.png` | `AE2Button` 3-state keycaps, `vertical_buttons_bg` + `18×20` toolbar, 4 original white `16×16` icons (including render-time 50% disabled dimming), `AECheckbox` toggle/radio, `AETextField`, scrollers, and Fluix progress bar | Before designing buttons, toolbar icons, toggles, text fields, sliders, or progress bars |
+| `clean_screen_layouts.png` | Alignment and even-spacing benchmarks for 4 classic screen layouts (`176×168` inventory, `195×157` viewport, `210×158` monitor, `200×140` settings) | Before planning margins, vertical centerlines, and breathing room for a new Screen |
+| `clean_blocks_cables_items.png` | Clean-room external art overview: 4-way machine block (6 faces + isometric + ME back socket), core re-tint, addon theme sample, 5 cable tiers, upgrade card / 3-layer terminal / storage cell templates | Before designing blocks, cables, buses, terminals, upgrade cards, or addon themes |
 
 > [!TIP]
-> 如需在**本地私有环境**叠看 AE2 官方真实贴图，请通过 `scripts/render_ae2_mockup.ps1 -Ae2Jar <你的 jar 路径>` 临时读取，或放到 `references/local-ae2-anchors/`（已加入 `.gitignore`，切勿提交至公开仓库）。
+> To overlay official AE2 textures locally in a private workspace, pass `-Ae2Jar <path>` to `scripts/render_ae2_mockup.ps1`, or place temporary local images under `references/local-ae2-anchors/` (gitignored — never commit to a public repo).

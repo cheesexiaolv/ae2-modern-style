@@ -337,14 +337,29 @@ function Draw-ProcRadio($bmp, [int]$x, [int]$y, [bool]$on, $th) {
 }
 
 # Clean-room built-in 16x16 icons (MIT original)
-# Clickable OFF keeps #F2F2F2 + #4D4D67 silhouette; only Disabled drops to #878FA5 + #413F54.
+# All button icons stay white (#F2F2F2 + #4D4D67) across all states; disabled dims via alpha 0.50 (no gray variants).
+function Blend-IconPixel($bmp, [int]$x, [int]$y, $col, [double]$alpha) {
+    if ($x -lt 0 -or $y -lt 0 -or $x -ge $bmp.Width -or $y -ge $bmp.Height) { return }
+    if ($alpha -ge 0.999) {
+        $bmp.SetPixel($x, $y, $col)
+        return
+    }
+    $dst = $bmp.GetPixel($x, $y)
+    $r = [int][Math]::Round($dst.R * (1.0 - $alpha) + $col.R * $alpha)
+    $g = [int][Math]::Round($dst.G * (1.0 - $alpha) + $col.G * $alpha)
+    $b = [int][Math]::Round($dst.B * (1.0 - $alpha) + $col.B * $alpha)
+    $a = [Math]::Max($dst.A, [int][Math]::Round(255.0 * $alpha))
+    $bmp.SetPixel($x, $y, [System.Drawing.Color]::FromArgb($a, $r, $g, $b))
+}
+
 function Draw-CustomIcon($bmp, [string]$kind, [int]$ox, [int]$oy, [bool]$active, [bool]$disabled, $th) {
-    $fg = if ($disabled) { C '#878FA5' } else { C '#F2F2F2' }
-    $sh = if ($disabled) { C '#413F54' } else { C '#4D4D67' }
+    $fg = C '#F2F2F2'
+    $sh = C '#4D4D67'
+    $opacity = if ($disabled) { 0.5 } else { 1.0 }
     $acc = switch ($kind) {
-        'power'       { if ($disabled) { C '#878FA5' } elseif ($active) { C '#7ED27D' } else { C '#C1424B' } }
-        'glow'        { if ($disabled) { C '#878FA5' } elseif ($active) { C '#E8C64B' } else { C '#4D4D67' } }
-        'nightvision' { if ($disabled) { C '#878FA5' } elseif ($active) { C $th.accent } else { C '#4D4D67' } }
+        'power'       { if ($active) { C '#7ED27D' } else { C '#C1424B' } }
+        'glow'        { if ($active) { C '#E8C64B' } else { C '#4D4D67' } }
+        'nightvision' { if ($active) { C $th.accent } else { C '#4D4D67' } }
         default       { $fg }
     }
     $grid = switch ($kind) {
@@ -364,9 +379,9 @@ function Draw-CustomIcon($bmp, [string]$kind, [int]$ox, [int]$oy, [bool]$active,
         $row = $grid[$y]
         for ($x = 0; $x -lt 16; $x++) {
             $ch = $row[$x]
-            if ($ch -eq 'F') { $bmp.SetPixel($ox + $x, $oy + $y, $fg) }
-            elseif ($ch -eq 'S') { $bmp.SetPixel($ox + $x, $oy + $y, $sh) }
-            elseif ($ch -eq 'A') { $bmp.SetPixel($ox + $x, $oy + $y, $acc) }
+            if ($ch -eq 'F') { Blend-IconPixel $bmp ($ox + $x) ($oy + $y) $fg $opacity }
+            elseif ($ch -eq 'S') { Blend-IconPixel $bmp ($ox + $x) ($oy + $y) $sh $opacity }
+            elseif ($ch -eq 'A') { Blend-IconPixel $bmp ($ox + $x) ($oy + $y) $acc $opacity }
         }
     }
 }

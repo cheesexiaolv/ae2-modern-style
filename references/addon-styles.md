@@ -1,74 +1,74 @@
-# AE2 附属风格登记台账与新建规范（Addon Styles）
+# AE2 Addon Style Registry & Creation Framework (`addon-styles`)
 
-> **按需触发铁律**：默认任务永远只使用 `ae2-core` 原版风格。只要用户没有主动提及“其他附属风格 / 暗色主题 / 创建新风格”，**严禁向用户提及、推荐或切换本文件中的任何非 `ae2-core` 预设**。
+> **On-Demand Silent Rule**: Default every task strictly to vanilla `ae2-core`. Unless the user explicitly mentions "another addon style / dark theme / new style", **never mention, recommend, or switch to any non-`ae2-core` preset in this file**.
 >
-> 本文件与 [lessons-learned.md](lessons-learned.md) 并列为**活台账**，用于：
-> 1. 面对不同 AE2 附属模组时，快速对齐其既有视觉身份（避免全部画成一个样）；
-> 2. 创建原创 AE2 附属模组时，用一套可控框架演化出既融合 AE2、又具自身辨识度的新风格；
-> 3. **版权红线**：只沉淀色阶 HEX、几何比例、布局规律与文字化母题，**绝不搬运任何第三方模组受版权保护的原始 PNG 贴图**。
+> Companion living ledger to [lessons-learned.md](lessons-learned.md), used to:
+> 1. Align cleanly with an existing third-party AE2 addon's visual identity when requested;
+> 2. Evolve a cohesive, recognizable new AE2 addon visual language without breaking AE2 ergonomics;
+> 3. **License Red Line**: record only HEX ramps, geometry ratios, layout rules, and textual motifs — **never copy or redistribute third-party mod PNGs**.
 
 ---
 
-## 1. 「三层不变 + 三层可定制」新附属风格框架
+## 1. "3 Immutable + 3 Customizable" Addon Style Framework
 
-设计或吸收任意 AE2 附属风格时，强制区分以下两类边界：
+When designing or absorbing any AE2 addon style, enforce this split:
 
-### 不可破坏的三层 AE2 骨架（保持跨模组统一感）
-1. **直角机械几何**：90° 纯直角（禁圆角），面板保持 `1px` 外描边 + `1px` 内亮框 + `2px` 底厚边；按钮/滑块保持“正常凸起 → 悬停下压 `y+1` → 禁用下沉 `y+2`”键帽隐喻；槽位保持 `18px` 步长（`16` + `2` 隔条）。
-2. **暗黑资源包兼容与语义文字**：所有文本色走 `PaletteColor`（不写死纯黑/纯灰）；高对比度必须同时在正常底色与悬停底色下成立。
-3. **对齐与等间距铁律**：左右外边距严格镜像对称，同行控件共享垂直中轴线，分节标签贴合网格上方 `11px`，工具栏步长固定 `22px`（底板 `18×20`）。
+### 3 Immutable AE2 Skeleton Layers (Cross-Mod Cohesion)
+1. **Sharp Mechanical Geometry**: strict 90° corners (no rounding), `1px` outer outline + `1px` inner highlight + `2px` bottom lip; buttons/thumbs follow the "normal raised → hover pressed `y+1` → disabled sunk `y+2`" keycap metaphor; slot pitch fixed at `18px` (`16` + `2` divider).
+2. **Dark-Pack Compatibility & Semantic Text**: all text flows through `PaletteColor` (no hardcoded black/gray); high contrast must hold on both normal and hovered surfaces.
+3. **Alignment & Spacing Rules**: symmetric left/right margins, shared vertical centerline per row, section labels `11px` above grids, toolbar pitch fixed at `22px` (`18×20` plates).
 
-### 可自由定制的三层附属身份（建立模组辨识度）
-1. **语义强调色阶（2~4 级）**：替换或补充赛特斯青蓝 / 福鲁伊克斯紫粉。**必须自检**：强调色在面板底色与悬停亮底上文字/图标清晰可读，不出现大面积刺眼霓虹。
-2. **专属母题与核心色**：如机器背面接口形态、功能方块中心核色、专属槽位暗纹、升级卡色条或双通道标识。
-3. **定制复合控件**：需要超越原生控件的交互（滑条、波形图、拓扑预览、矩阵开关）时，在 Java 侧实现 `ICompositeWidget`（避免 `AbstractContainerScreen#mouseDragged` 拖动失效）。
-
----
-
-## 2. 三套内置清洁室风格预设（可直接用于 `render_ae2_mockup.ps1`）
-
-在布局 JSON 中写入 `"theme": { "preset": "<预设名>" }` 即可一键切换预览，也可以附加任意字段做局部覆盖。
-
-### 预设 1：`ae2-core`（AE2 1.21.1 原版基线）
-- **适用场景**：与 AE2 原版高度融为一体的常规总线、接口、终端与工具类附属。
-- **色板**：`panelBg: #CBCCD4`、`outline: #413F54`、`highlight: #F2F2F2`、`panelLip: #878FA5`、`slotShadow: #9A9FB4`、`slotFill: #ADB0C4`、`btnFace: #9A9FB4`、`btnSkirt: #696D88`、`accent: #9CD3FF`、`accentLight: #DAFFFF`、`accentDark: #708CBA`、`accentText: #517497`、`secondary: #915DCD`。
-
-### 预设 2：`ae2-quantum-dark`（高阶 / 扩展工业附属范式）
-- **适用场景**：大型多方块、量子/终局算力、高密度存储、暗色工业风格附属（想与 AE2 浅冷灰做明显层次区分时）。
-- **色板**：`panelBg: #2F3447`、`outline: #171A26`、`highlight: #58607C`、`panelLip: #1E2231`、`slotShadow: #1D2130`、`slotFill: #25293A`、`btnFace: #3E455C`、`btnSkirt: #222636`、`accent: #5EEAD4`（量子青）、`accentLight: #CCFBF1`、`accentDark: #0F766E`、`accentText: #134E4A`、`secondary: #E8C64B`（琥珀金）、`textDefault: #E6E9F2`、`textMuted: #8E97B3`、`viewportBg: #141824`。
-- **注意**：实际写 Java 时若使用深色面板，务必在对应 `ScreenStyle` 的 `palette` 对象里同步覆写 `DEFAULT_TEXT_COLOR` / `MUTED_TEXT_COLOR` / `TEXTFIELD_*`，不要硬编码色值。
-
-### 预设 3：`ae2-bridge-dual`（跨网络 / 跨模组桥接附属范式）
-- **适用场景**：AE2 ↔ 其他网络/模组桥接（例如双网隔离端口、化学/流体/魔力/FE 转换机、多通道监控屏）。
-- **色板**：主面板保持 AE2 原生浅冷靛灰（`#CBCCD4`），确保和周围原版机器无缝混搭；交互态与双域通道区分使用**双色语义对**：
-  - **通道 A（主域 / 源网）**：赛特斯青蓝 `#7DA9D2` / `#9CD3FF`
-  - **通道 B（辅域 / 目标网或外部介质）**：琥珀暖金 `#E8C64B` / `#DEA83C`（在视觉上与 `pattern_provider` 同源克制，不违和）
-- **JSON 预设**：`panelBg: #CBCCD4`、`outline: #413F54`、`highlight: #F2F2F2`、`panelLip: #878FA5`、`slotShadow: #9A9FB4`、`slotFill: #ADB0C4`、`btnFace: #9A9FB4`、`btnSkirt: #696D88`、`accent: #E8C64B`、`accentLight: #FFF3C4`、`accentDark: #B78323`、`accentText: #5A3E0A`、`secondary: #7DA9D2`。
+### 3 Customizable Addon Identity Layers (Mod Distinction)
+1. **Semantic Accent Ramp (2–4 stops)**: replace or extend certus cyan / fluix purple-pink. **Required check**: text and white icons remain legible on both normal panels and bright hover surfaces without glaring neon fills.
+2. **Signature Motifs & Core Hues**: back-socket variation, functional block core color, custom slot watermark, upgrade card trim, or dual-channel indicators.
+3. **Custom Composite Widgets**: interactions beyond native widgets (sliders, waveforms, topology previews, matrix toggles) must implement `ICompositeWidget` in Java (so `AbstractContainerScreen#mouseDragged` forwards drag events).
 
 ---
 
-## 3. 吸收其他 AE2 附属风格的清洁室流程
+## 2. Three Built-In Clean-Room Presets (for `render_ae2_mockup.ps1`)
 
-当你接触一个新的第三方 AE2 附属并希望模仿或兼容它的风格时，按以下 4 步记录到本文件 §4：
+Select any preset in layout JSON via `"theme": { "preset": "<name>" }`, optionally overriding individual keys.
 
-1. **合法采样（仅本地分析）**：观察该附属在游戏内或用户提供的截图/本地 jar 的色阶规律、面板腰线、图标复杂度与控件选型，**不复制、不裁剪、不分发其 PNG 文件**。
-2. **结构抽象**：用 3~5 行写清楚它相对 `ae2-core` 改了哪三件事（色板偏移、专属边框/母题、独有控件类型）。
-3. **验证兼容**：用 `scripts/render_ae2_mockup.ps1` 配一份自定义 `theme` JSON 出概念图，`read_file` 自检文字对比度与悬停态图标可辨识度。
-4. **登记入账**：按下方模板追加到 §4，后续会话即可直接点名复用。
+### Preset 1: `ae2-core` (AE2 1.21.1 Vanilla Baseline)
+- **Use case**: standard buses, interfaces, terminals, and utilities that blend seamlessly with vanilla AE2.
+- **Palette**: `panelBg: #CBCCD4`, `outline: #413F54`, `highlight: #F2F2F2`, `panelLip: #878FA5`, `slotShadow: #9A9FB4`, `slotFill: #ADB0C4`, `btnFace: #9A9FB4`, `btnSkirt: #696D88`, `accent: #9CD3FF`, `accentLight: #DAFFFF`, `accentDark: #708CBA`, `accentText: #517497`, `secondary: #915DCD`.
 
-### 新附属风格追加模板
+### Preset 2: `ae2-quantum-dark` (Advanced / Extended Industrial Paradigm)
+- **Use case**: large multiblocks, quantum/endgame compute, high-density storage, or dark industrial addons needing clear visual separation from light cool-slate AE2.
+- **Palette**: `panelBg: #2F3447`, `outline: #171A26`, `highlight: #58607C`, `panelLip: #1E2231`, `slotShadow: #1D2130`, `slotFill: #25293A`, `btnFace: #3E455C`, `btnSkirt: #222636`, `accent: #5EEAD4` (quantum teal), `accentLight: #CCFBF1`, `accentDark: #0F766E`, `accentText: #134E4A`, `secondary: #E8C64B` (amber gold), `textDefault: #E6E9F2`, `textMuted: #8E97B3`, `viewportBg: #141824`.
+- **Note**: when implementing dark panels in Java, override `DEFAULT_TEXT_COLOR`, `MUTED_TEXT_COLOR`, and `TEXTFIELD_*` inside the `ScreenStyle` `palette` object instead of hardcoding colors.
+
+### Preset 3: `ae2-bridge-dual` (Cross-Network / Cross-Mod Bridge Paradigm)
+- **Use case**: AE2 ↔ external network or mod bridges (dual-network isolation ports, chemical/fluid/mana/FE converters, dual-channel monitors).
+- **Palette**: retains native light cool indigo-slate (`#CBCCD4`) for seamless blending with vanilla AE2 blocks, paired with a **dual-domain accent pair**:
+  - **Channel A (primary / source network)**: certus cyan `#7DA9D2` / `#9CD3FF`
+  - **Channel B (secondary / target network or external medium)**: amber gold `#E8C64B` / `#DEA83C` (harmonizes naturally with `pattern_provider`)
+- **JSON preset**: `panelBg: #CBCCD4`, `outline: #413F54`, `highlight: #F2F2F2`, `panelLip: #878FA5`, `slotShadow: #9A9FB4`, `slotFill: #ADB0C4`, `btnFace: #9A9FB4`, `btnSkirt: #696D88`, `accent: #E8C64B`, `accentLight: #FFF3C4`, `accentDark: #B78323`, `accentText: #5A3E0A`, `secondary: #7DA9D2`.
+
+---
+
+## 3. Clean-Room Intake Workflow for Other AE2 Addons
+
+When asked to match or harmonize with a third-party AE2 addon, record it in §4 via 4 steps:
+
+1. **Local Analysis Only**: inspect color ramps, casing waistlines, icon density, and widget choices from gameplay, user screenshots, or a local jar. **Never copy, crop, or redistribute its PNGs.**
+2. **Structural Abstraction**: summarize in 3–5 lines how it deviates from `ae2-core` (palette shift, signature border/motif, unique widgets).
+3. **Verify Contrast**: render a test concept via `scripts/render_ae2_mockup.ps1` with a custom `theme` JSON and inspect text and hover-icon legibility with `read_file`.
+4. **Register**: append an entry to §4 using the template below.
+
+### Entry Template
 
 ```markdown
-### `<style-id>` — <附属名 / 风格定位>
-- **继承基线**：`ae2-core` / `ae2-quantum-dark` / `ae2-bridge-dual`
-- **关键色值覆盖**：`panelBg` / `accent` / `secondary` / `textDefault`（附对比度自检结果）
-- **专属母题与固定搭配**：（如背板接口变形、专属槽位暗纹、双色状态灯等）
-- **适用模组 / 场景**：...
-- **注意点 / 避坑**：...
+### `<style-id>` — <Addon Name / Visual Positioning>
+- **Base Preset**: `ae2-core` / `ae2-quantum-dark` / `ae2-bridge-dual`
+- **Key Overrides**: `panelBg` / `accent` / `secondary` / `textDefault` (with contrast check result)
+- **Signature Motifs**: (back socket variant, custom slot watermark, dual-tone LEDs, etc.)
+- **Use Cases**: ...
+- **Notes / Pitfalls**: ...
 ```
 
 ---
 
-## 4. 已登记风格条目
+## 4. Registered Styles
 
-> 当前已内置上方 §2 的三套基础预设（`ae2-core`、`ae2-quantum-dark`、`ae2-bridge-dual`）。后续实际开发新附属或适配第三方附属时，在此按模板继续追加。
+> Currently ships with the three base presets in §2 (`ae2-core`, `ae2-quantum-dark`, `ae2-bridge-dual`). Append newly adapted or custom addon styles here using the template above.

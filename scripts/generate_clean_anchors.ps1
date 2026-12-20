@@ -231,14 +231,27 @@ function Draw-TextField($bmp, [int]$x, [int]$y, [int]$w, [bool]$disabled) {
 function Draw-ToolbarBtn($bmp, [int]$x, [int]$y, [string]$st) {
     Draw-AEButton $bmp $x $y 18 20 $st
 }
-function Draw-IconGrid($bmp, [string[]]$rows, [int]$ox, [int]$oy, $fg, $sh, $acc) {
+function Draw-IconGrid($bmp, [string[]]$rows, [int]$ox, [int]$oy, $fg, $sh, $acc, [double]$opacity = 1.0) {
     for ($y=0; $y -lt 16; $y++) {
         $r = $rows[$y]
         for ($x=0; $x -lt 16; $x++) {
             $ch = $r[$x]
-            if ($ch -eq 'F') { $bmp.SetPixel($ox+$x, $oy+$y, $fg) }
-            elseif ($ch -eq 'S') { $bmp.SetPixel($ox+$x, $oy+$y, $sh) }
-            elseif ($ch -eq 'A') { $bmp.SetPixel($ox+$x, $oy+$y, $acc) }
+            $col = $null
+            if ($ch -eq 'F') { $col = $fg }
+            elseif ($ch -eq 'S') { $col = $sh }
+            elseif ($ch -eq 'A') { $col = $acc }
+            if ($null -eq $col) { continue }
+            $tx = $ox + $x; $ty = $oy + $y
+            if ($opacity -ge 0.999) {
+                $bmp.SetPixel($tx, $ty, $col)
+            } else {
+                $dst = $bmp.GetPixel($tx, $ty)
+                $rr = [int][Math]::Round($dst.R * (1.0 - $opacity) + $col.R * $opacity)
+                $gg = [int][Math]::Round($dst.G * (1.0 - $opacity) + $col.G * $opacity)
+                $bb = [int][Math]::Round($dst.B * (1.0 - $opacity) + $col.B * $opacity)
+                $aa = [Math]::Max($dst.A, [int][Math]::Round(255.0 * $opacity))
+                $bmp.SetPixel($tx, $ty, [System.Drawing.Color]::FromArgb($aa, $rr, $gg, $bb))
+            }
         }
     }
 }
@@ -249,7 +262,7 @@ $IC_NV    = @('................','................','................','......FF
 $IC_PANO  = @('................','................','................','..FFFFFFFFFFFF..','..F..........F..','..F.SS.FF.SS.F..','..F.S.FFFF.S.F..','..F.SS.FF.SS.F..','..F..........F..','..F..........F..','..FFFFFFFFFFFF..','...SSSSSSSSSS...','................','................','................','................')
 
 # =============================================================================
-# 1. clean_gui_primitives.png (1040 x 560) — 100% clean-room MIT
+# 1. clean_gui_primitives.png (1040 x 560) - 100% clean-room MIT
 # =============================================================================
 $c1 = New-Object System.Drawing.Bitmap(1040, 560, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $g1 = [System.Drawing.Graphics]::FromImage($c1)
@@ -381,7 +394,7 @@ Draw-IconGrid $tbB $IC_GLOW 35 6 $P_HI $P_SH (C '#E8C64B')
 Draw-ToolbarBtn $tbB 63 5 'hover'
 Draw-IconGrid $tbB $IC_PANO 64 7 $P_HI $P_SH $P_CY
 Draw-ToolbarBtn $tbB 92 5 'normal'
-Draw-IconGrid $tbB $IC_NV 93 6 $P_LIP $P_OUT $P_LIP
+Draw-IconGrid $tbB $IC_NV 93 6 $P_HI $P_SH $P_CY 0.5
 Draw-ToolbarBtn $tbB 121 5 'normal'
 Draw-IconGrid $tbB $IC_NV 122 6 $P_HI $P_SH $P_CY
 Blit-Scaled $c2 $tbB 36 270 3
@@ -393,7 +406,7 @@ $g2.DrawString('(Glow)', $fTiny, $bWhite, 134, 376)
 $g2.DrawString('Hover y+1', $fTiny, $bCyan, 222, 364)
 $g2.DrawString('(Pano)', $fTiny, $bWhite, 222, 376)
 $g2.DrawString('Disabled', $fTiny, $bMuted, 310, 364)
-$g2.DrawString('#878FA5', $fTiny, $bWhite, 310, 376)
+$g2.DrawString('White 50%', $fTiny, $bWhite, 310, 376)
 $g2.DrawString('Active', $fTiny, $bWhite, 400, 364)
 $g2.DrawString('(NV)', $fTiny, $bWhite, 400, 376)
 
@@ -452,7 +465,7 @@ $c2.Save((Join-Path $OutDir 'clean_widgets_and_icons.png'), [System.Drawing.Imag
 $c2.Dispose()
 
 # =============================================================================
-# 3. clean_screen_layouts.png (1080 x 680) — Alignment & Equal Spacing Masterclass
+# 3. clean_screen_layouts.png (1080 x 680) - Alignment & Equal Spacing Masterclass
 # =============================================================================
 $c3 = New-Object System.Drawing.Bitmap(1080, 680, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $g3 = [System.Drawing.Graphics]::FromImage($c3)
@@ -552,7 +565,7 @@ $c3.Save((Join-Path $OutDir 'clean_screen_layouts.png'), [System.Drawing.Imaging
 $c3.Dispose()
 
 # =============================================================================
-# 4. clean_blocks_cables_items.png (1080 x 600) — External Art Motifs (100% MIT)
+# 4. clean_blocks_cables_items.png (1080 x 600) - External Art Motifs (100% MIT)
 # =============================================================================
 $c4 = New-Object System.Drawing.Bitmap(1080, 600, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $g4 = [System.Drawing.Graphics]::FromImage($c4)

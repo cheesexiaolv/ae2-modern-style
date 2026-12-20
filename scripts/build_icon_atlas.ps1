@@ -145,6 +145,9 @@ try {
             $autoShadow = if ($null -ne $ic.autoShadow) { [bool]$ic.autoShadow } else { $true }
 
             # Case-sensitive palette dictionary
+            # Note: button icons should always use F (#F2F2F2) + auto S (#4D4D67) across all states
+            # (never author gray variants; dim disabled icons at render time via opacity(0.5f)).
+            # D/K remain available only for legacy/custom non-button specs.
             $pal = New-Object 'System.Collections.Generic.Dictionary[char, string]'
             $pal.Add([char]'F', '#F2F2F2')
             $pal.Add([char]'S', '#4D4D67')
